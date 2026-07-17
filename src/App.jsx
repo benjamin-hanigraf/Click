@@ -30,7 +30,7 @@ const TIME_SIGS = [
 
 const SEED_SONGS = [
   { id: "seed-1", title: "Ella Naamathirkum", artist: "Benny Visuvasam", bpm: 74, beats: 4, unit: 4, subdivision: 2 },
-  { id: "seed-2", title: "Holding My World", artist: "Kristian Stanfill", bpm: 97, beats: 4, unit: 8 },
+  { id: "seed-2", title: "Holding My World", artist: "Kristian Stanfill", bpm: 97, beats: 6, unit: 8 },
   { id: "seed-3", title: "Our God", artist: "Chris Tomlin", bpm: 105, beats: 4, unit: 4 },
 ];
 
@@ -792,7 +792,7 @@ function MetronomeScreen({ engine, onUpdateSongAccents, onUpdateSongSubdivision,
 
   return (
     <div style={{
-      minHeight: "calc(100vh - 74px)", display: "flex", flexDirection: "column", alignItems: "center",
+      minHeight: "calc(100vh - 84px)", display: "flex", flexDirection: "column", alignItems: "center",
       justifyContent: "space-evenly", padding: "28px 20px 0", boxSizing: "border-box",
     }}>
       <div
@@ -1037,7 +1037,7 @@ function SongForm({ initial, onSave, onCancel, onDelete, metronomeValues, songs 
         transform: `translateX(${dragX}px)`,
         transition: leaving ? "transform 200ms ease-out" : dragX === 0 ? "transform 200ms ease" : "none",
       }}
-      onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}
+      onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd}
     >
       <div style={{ padding: "16px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: `1px solid ${C.border}`, position: "sticky", top: 0, background: C.bg }}>
         <button onClick={onCancel} style={{ background: "none", border: "none", color: C.textMuted, display: "flex", padding: 6 }}>
@@ -1190,7 +1190,7 @@ function SongsScreen({ songs, onLoadSong, onAdd, onEdit }) {
     .filter((s) => (s.title + " " + s.artist).toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
   return (
-    <div style={{ height: "calc(100vh - 74px)", display: "flex", flexDirection: "column" }}>
+    <div style={{ height: "calc(100vh - 84px)", display: "flex", flexDirection: "column" }}>
       {/* stationary header: title + search never scroll */}
       <div style={{ flex: "0 0 auto", padding: "22px 20px 14px", boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
@@ -1427,7 +1427,7 @@ function SetlistsScreen({ setlists, onOpenStage, onCreate, onDelete, creating, s
   const filtered = setlists.filter((sl) => sl.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div style={{ height: "calc(100vh - 74px)", display: "flex", flexDirection: "column" }}>
+    <div style={{ height: "calc(100vh - 84px)", display: "flex", flexDirection: "column" }}>
       {/* stationary header: title + search never scroll */}
       <div style={{ flex: "0 0 auto", padding: "22px 20px 14px", boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
@@ -1727,7 +1727,7 @@ function StageScreen({ setlists, songs, index, onBack, engine, onUpdateSetlist, 
         transform: `translateX(${dragX}px)`,
         transition: leaving ? "transform 200ms ease-out" : dragX === 0 ? "transform 200ms ease" : "none",
       }}
-      onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+      onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd}>
       <div style={{ padding: "16px 16px 12px", display: "flex", alignItems: "center", gap: 6 }}>
         <button onClick={onBack} style={{
           width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center",
@@ -1788,7 +1788,13 @@ function StageScreen({ setlists, songs, index, onBack, engine, onUpdateSetlist, 
       </div>
 
       {/* song list */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "8px 0 12px" }}>
+      <div
+        className="no-scrollbar"
+        style={{
+          flex: 1, overflowY: activeDragIndex !== null ? "hidden" : "auto", padding: "8px 0 12px",
+          scrollbarWidth: "none", msOverflowStyle: "none", touchAction: activeDragIndex !== null ? "none" : "pan-y",
+        }}
+      >
         {setlistSongs.length === 0 ? (
           <div style={{ textAlign: "center", padding: "36px 20px", color: C.textFaint, fontSize: 13 }}>No songs added yet.</div>
         ) : setlistSongs.map((s, idx) => {
@@ -1824,7 +1830,7 @@ function StageScreen({ setlists, songs, index, onBack, engine, onUpdateSetlist, 
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 600, color: selected ? C.accent : C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.title}</div>
-                  <div style={{ fontSize: 12, color: C.textMuted }}>{s.artist} · {s.beats}/{s.unit}</div>
+                  <div style={{ fontSize: 12, color: C.textMuted }}>{s.artist ? s.artist : "Unknown"} · {s.beats}/{s.unit}</div>
                 </div>
                 <div style={{ fontSize: 16, color: selected ? C.accent : C.textMuted, fontVariantNumeric: "tabular-nums" }}>{s.bpm}</div>
               </div>
@@ -1836,7 +1842,7 @@ function StageScreen({ setlists, songs, index, onBack, engine, onUpdateSetlist, 
       {/* now-playing style control band */}
       <div style={{
         flex: "0 0 auto", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center",
-        padding: "16px 20px max(24px, calc(16px + env(safe-area-inset-bottom, 0px)))", background: "#0B0B0C", borderTop: `1px solid ${C.border}`,
+        padding: "16px 20px max(34px, calc(16px + env(safe-area-inset-bottom, 0px)))", background: "#0B0B0C", borderTop: `1px solid ${C.border}`,
       }}>
         <button {...decHold} style={{ ...bigStepBtnStyle, justifySelf: "center", touchAction: "none" }}>−</button>
         <button onClick={engine.toggle} style={{
@@ -1878,7 +1884,7 @@ function BottomNav({ active, onChange }) {
         display: "flex",
         background: "#000000",
         paddingTop: 10,
-        paddingBottom: "max(18px, calc(10px + env(safe-area-inset-bottom, 0px)))",
+        paddingBottom: "max(28px, calc(10px + env(safe-area-inset-bottom, 0px)))",
       }}>
         {items.map(({ id, label, icon: Icon }) => {
           const isActive = active === id;
@@ -1973,7 +1979,7 @@ function SettingsScreen({ settings, onChange, onExport, onImport, onClose }) {
         transform: `translateX(${dragX}px)`,
         transition: leaving ? "transform 200ms ease-out" : dragX === 0 ? "transform 200ms ease" : "none",
       }}
-      onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}
+      onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd}
     >
       <div style={{ flex: "0 0 auto", padding: "16px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: `1px solid ${C.border}` }}>
         <button onClick={onClose} style={{ background: "none", border: "none", color: C.textMuted, display: "flex", padding: 6 }}>
@@ -2433,6 +2439,15 @@ export default function App() {
       }
     };
     const clearSelection = () => {
+      // Skip while a text/number field is focused — this listener exists to
+      // stop the iOS long-press "select all" text-selection bubble from
+      // appearing elsewhere in the UI, but calling removeAllRanges() while
+      // typing fights Safari's own caret/selection handling inside inputs,
+      // which is what made typing/deleting only register one character at
+      // a time before the field needed to be re-tapped.
+      const active = document.activeElement;
+      const isEditable = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+      if (isEditable) return;
       try {
         window.getSelection().removeAllRanges();
       } catch { }
@@ -2635,9 +2650,14 @@ export default function App() {
         button:active { transform: scale(0.94); opacity: 0.8; }
         * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         input, textarea { -webkit-user-select: text; user-select: text; }
+        input:focus:not(.bpm-number-input), textarea:focus {
+          outline: none;
+          border-color: ${C.accent};
+          box-shadow: 0 0 0 2px ${C.accentDim};
+        }
         .no-scrollbar::-webkit-scrollbar { display: none; }
       `}</style>
-      <div style={{ paddingBottom: 74 }}>
+      <div style={{ paddingBottom: 84 }}>
         {tab === "metronome" && (
           <MetronomeScreen
             engine={engine}
